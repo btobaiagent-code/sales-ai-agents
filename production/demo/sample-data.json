@@ -1,0 +1,83 @@
+{
+  "synthetic": true,
+  "currency": "INR",
+  "organization": "Demo Industrial Trading",
+  "leads": [
+    {
+      "id": "L001",
+      "company": "Demo Polymer Works",
+      "product": "HDPE granules",
+      "quantity_kg": 5000,
+      "status": "qualified",
+      "estimated_value": 450000
+    },
+    {
+      "id": "L002",
+      "company": "Demo Textile Chemicals",
+      "product": "Sodium carbonate",
+      "quantity_kg": 10000,
+      "status": "proposal",
+      "estimated_value": 320000
+    },
+    {
+      "id": "L003",
+      "company": "Demo Packaging Industries",
+      "product": "PP granules",
+      "quantity_kg": 8000,
+      "status": "new",
+      "estimated_value": 760000
+    },
+    {
+      "id": "L004",
+      "company": "Demo Water Solutions",
+      "product": "Citric acid",
+      "quantity_kg": 2000,
+      "status": "won",
+      "estimated_value": 180000
+    },
+    {
+      "id": "L005",
+      "company": "Demo Coatings Works",
+      "product": "Titanium dioxide",
+      "quantity_kg": 3000,
+      "status": "qualified",
+      "estimated_value": 690000
+    }
+  ],
+  "approvals": [
+    {
+      "id": "A001",
+      "lead_id": "L002",
+      "action": "quotation",
+      "status": "pending"
+    },
+    {
+      "id": "A002",
+      "lead_id": "L001",
+      "action": "send_message",
+      "status": "pending"
+    }
+  ],
+  "agents": [
+    {
+      "name": "Lead Discovery",
+      "status": "simulation_only"
+    },
+    {
+      "name": "Lead Qualification",
+      "status": "simulation_only"
+    },
+    {
+      "name": "CRM",
+      "status": "simulation_only"
+    },
+    {
+      "name": "Quotation",
+      "status": "simulation_only"
+    },
+    {
+      "name": "Follow-up",
+      "status": "simulation_only"
+    }
+  ]
+}

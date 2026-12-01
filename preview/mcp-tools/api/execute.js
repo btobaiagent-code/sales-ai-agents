@@ -1,0 +1,14 @@
+const {timingSafeEqual}=require('node:crypto');
+const allowed=new Set(['CRM','EMAIL','CALENDAR','DOCUMENTS','ENRICHMENT','MEETINGS','MESSAGING','KNOWLEDGE']);
+module.exports=async function(req,res){
+res.setHeader('Cache-Control','no-store');
+if(req.method!=='POST')return res.status(405).json({error:'POST required'});
+const secret=process.env.MCP_ADMIN_TOKEN||'';const provided=req.headers.authorization||'';const expected='Bearer '+secret;
+if(secret.length<32||Buffer.byteLength(provided)!==Buffer.byteLength(expected)||!timingSafeEqual(Buffer.from(provided),Buffer.from(expected)))return res.status(401).json({error:'Admin authorization required'});
+const service=req.body?.service;if(!allowed.has(service))return res.status(400).json({error:'Unknown service'});
+const endpoint=process.env['MCP_'+service+'_URL'];if(!endpoint)return res.status(409).json({error:'Not configured'});
+const tool=req.body?.tool,args=req.body?.args;const permitted=(process.env['MCP_'+service+'_READ_TOOLS']||'').split(',').map(s=>s.trim()).filter(Boolean);if(typeof tool!=='string'||!permitted.includes(tool)||!args||typeof args!=='object'||Array.isArray(args)||JSON.stringify(args).length>16000)return res.status(403).json({error:'Tool not enabled or invalid arguments'});let client;try{const url=new URL(endpoint);if(url.protocol!=='https:'||url.username||url.password)throw Error('invalid endpoint');
+const {Client}=await import('@modelcontextprotocol/sdk/client/index.js');const {StreamableHTTPClientTransport}=await import('@modelcontextprotocol/sdk/client/streamableHttp.js');
+const token=process.env['MCP_'+service+'_TOKEN'];const transport=new StreamableHTTPClientTransport(url,{requestInit:{headers:token?{Authorization:'Bearer '+token}:{},redirect:'error'},fetch: (input,init)=>fetch(input,{...init,redirect:'error',signal:AbortSignal.timeout(8000)})});
+client=new Client({name:'sales-control-discovery',version:'1.0.0'});await client.connect(transport);const result=await client.listTools();const selected=result.tools.find(t=>t.name===tool);if(!selected||selected.annotations?.readOnlyHint!==true)return res.status(403).json({error:'Tool must be discovered and explicitly annotated read-only'});const output=await client.callTool({name:tool,arguments:args},undefined,{timeout:10000});const serialized=JSON.stringify(output);if(serialized.length>100000)return res.status(413).json({error:'Tool response exceeds display limit'});return res.json({result:output});
+}catch{return res.status(502).json({error:'MCP execution failed; check server URL, authentication and transport'});}finally{if(client)try{await client.close()}catch{}}};
